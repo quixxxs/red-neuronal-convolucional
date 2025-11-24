@@ -22,14 +22,12 @@ class Sigmoid():
     
 class Softmax(Layer):
     def forward(self, input):
-        tmp = np.exp(input)
-        self.output = tmp / np.sum(tmp)
+        # input: shape (num_classes, 1)
+        e_x = np.exp(input - np.max(input))  # previene overflow
+        self.output = e_x / np.sum(e_x, keepdims=True)  # mantiene shape (num_classes,1)
         return self.output
-    
-    def backward(self, output_gradient, learning_rate):
-        # This version is faster than the one presented in the video
-        n = np.size(self.output)
-        return np.dot((np.identity(n) - self.output.T) * self.output, output_gradient)
-        # Original formula:
-        # tmp = np.tile(self.output, n)
-        # return np.dot(tmp * (np.identity(n) - np.transpose(tmp)), output_gradient)
+
+    def backward(self, output_gradient, learning_rate=None):
+        # Si estás usando cross-entropy, el gradiente ya es y_pred - y_true
+        # Por lo tanto, solo devolvemos el gradiente tal cual:
+        return output_gradient

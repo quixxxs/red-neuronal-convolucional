@@ -39,11 +39,17 @@ class Convolutional(Layer):
 
     def backward(self, output_gradient, learning_rate):
         """
-        output_gradient: puede ser la salida de Flatten backward,
-        es decir, vector columna (depth*H_out*W_out, 1)
+        output_gradient: vector columna (depth*H_out*W_out, 1) desde Flatten
         """
+        # FIX: Asegurar que el reshape sea correcto
+        expected_size = self.depth * self.output_height * self.output_width
+        if output_gradient.size != expected_size:
+            print(f"ERROR: output_gradient size {output_gradient.size} != expected {expected_size}")
+            print(f"output_gradient shape: {output_gradient.shape}")
+            raise ValueError("Gradient shape mismatch in Convolutional.backward()")
+        
         # reshape output_gradient a 3D (depth, H_out, W_out)
-        grad_3d = output_gradient.reshape(self.output_shape)
+        grad_3d = output_gradient.reshape(self.depth, self.output_height, self.output_width)
 
         kernels_gradient = np.zeros_like(self.kernels)
         input_gradient = np.zeros((self.input_depth, self.input_height, self.input_width))

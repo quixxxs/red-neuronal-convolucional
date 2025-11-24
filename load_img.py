@@ -2,11 +2,11 @@ import numpy as np
 from PIL import Image
 import os
 
-def load_image(path, target_size=(700, 600)):
+def load_image(path, target_size=(64, 64)):
     img = Image.open(path).convert('L').resize(target_size)
     return np.array(img).flatten() / 255.0  
 
-def load_dataset(directory, target_size=(700, 600)):
+def load_dataset(directory, target_size=(64, 64)):
     X = []
     y = []
     

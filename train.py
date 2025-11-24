@@ -10,37 +10,45 @@ import pickle
 import numpy as np
 
 def main():
-    # cargar datos de entrenamiento
-    X, y = load_dataset('C:\\Users\\Quixs\\OneDrive\\Desktop\\2025\\cnn\\train', target_size=(700, 600))
+    # 1️⃣ Cargar datos de entrenamiento (RGB, 128x128)
+    X, y = load_dataset(
+        'C:\\Users\\erick.escoto\\Desktop\\Proyectos\\my_utcd\\red convolucional\\red-neuronal-convolucional\\train',
+        target_size=(128,128)
+    )
     
-    # convertir X a 3D para la capa convolucional (samples, channels, height, width)
-    X_conv = np.array([x.reshape(1, 700, 600) for x in X])
-
-    test_x = X_conv[0]  # tomar la primera imagen
-    conv = Convolutional(input_shape=(1,700,600), kernel_size=5, depth=8)
+    # X ya tiene shape (num_images, 3, 128, 128)
+    print("Shape de X:", X.shape, "Shape de y:", y.shape)
+    
+    # 2️⃣ Tomar la primera imagen para calcular input_size dinámicamente
+    test_x = X[0]  # shape: (3,128,128)
+    
+    conv = Convolutional(input_shape=(3,128,128), kernel_size=5, depth=8)
     test_x = conv.forward(test_x)
     test_x = Tanh().forward(test_x)
     test_x = MaxPooling().forward(test_x)
     flat = Flatten()
     flat_output = flat.forward(test_x)
-    print("Shape de salida de Flatten:", flat_output.shape)
-    input_size = flat_output.shape[0]  # tamaño exacto para Dense
-
-    # crear la red neuronal
+    
+    input_size = flat_output.shape[0]
+    print("Shape de salida de Flatten:", flat_output.shape, "→ Input size para Dense:", input_size)
+    
+    # 3️⃣ Crear la red neuronal
+    num_classes = len(np.unique(y))  # automáticamente detecta 5 clases
     network = [
-        Convolutional(input_shape=(1,700,600), kernel_size=5, depth=8),
+        Convolutional(input_shape=(3,128,128), kernel_size=5, depth=8),
         Tanh(),
         MaxPooling(),
         Flatten(),
         Dense(input_size, 128),
         Tanh(),
-        Dense(128, 1),
-        Sigmoid(),
+        Dense(128, num_classes),
+        Softmax(),  # para salida de varias clases
     ]
-
-    train(network, mse, mse_prime, X_conv, y, epochs=5, learning_rate=0.01)
-
-    # guardar el modelo entrenado
+    
+    # 4️⃣ Entrenar la red
+    train(network, mse, mse_prime, X, y, epochs=5, learning_rate=0.01)
+    
+    # 5️⃣ Guardar modelo entrenado
     with open('trained_model.pkl', 'wb') as f:
         pickle.dump(network, f)
 
